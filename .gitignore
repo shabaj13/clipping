@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# OAuth secrets & tokens
+config/client_secrets.json
+config/youtube_token.json
+config/youtube_cookies.txt
+
+# Generated media & runtime state
+downloads/
+output/
+state/

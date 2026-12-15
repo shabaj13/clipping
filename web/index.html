@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Auto-Clipper Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171c2b;
+      --surface-hover: #1d2336;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ff2e4c;
+      --accent-2: #ff5e3a;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -8%, rgba(255, 46, 76, 0.12), transparent 60%),
+        radial-gradient(800px 400px at 88% -10%, rgba(59, 130, 246, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 22, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 20px rgba(255, 46, 76, 0.35);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .auth-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .pill.ok {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .pill.ok::before {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    main {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    section {
+      background: linear-gradient(180deg, rgba(23, 28, 43, 0.65), rgba(17, 21, 32, 0.9));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .step-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 46, 76, 0.14);
+      color: #ff7a8d;
+      border: 1px solid rgba(255, 46, 76, 0.3);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input[type="text"], input[type="datetime-local"], select, textarea {
+      background: #0c1018;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus, input[type="datetime-local"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(255, 46, 76, 0.6);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.12);
+    }
+
+    input[type="file"] {
+      background: #0c1018;
+      color: var(--muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    input[type="text"] { flex: 1; min-width: 220px; }
+
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 14px rgba(255, 46, 76, 0.28);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 46, 76, 0.38);
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      box-shadow: none;
+    }
+
+    button.danger-ghost {
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      box-shadow: none;
+    }
+
+    button.danger-ghost:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.2);
+      box-shadow: none;
+    }
+
+    button.green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .video-card, .clip-card {
+      background: #0e121c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .video-card:hover, .clip-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .thumb-wrap { position: relative; }
+    .thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; display: block; }
+    .views-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .clip-player {
+      width: 100%;
+      aspect-ratio: 9/16;
+      max-height: 380px;
+      background: #05070b;
+      object-fit: contain;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta { font-size: 0.8rem; color: var(--muted); }
+
+    .schedule-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      background: #0c1018;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .schedule-bar label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    label.check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #171c2b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--accent);
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      display: none;
+      max-width: 420px;
+      font-size: 0.9rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 560px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.82em;
+    }
+
+    @media (max-width: 900px) {
+      header { padding: 14px 20px; }
+      main { padding: 20px 16px 56px; gap: 20px; }
+      section { padding: 18px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; gap: 10px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 0.85rem; }
+      .brand-text h1 { font-size: 0.98rem; }
+      .auth-box { width: 100%; justify-content: space-between; }
+      .auth-box button, .auth-box .pill { flex: 1 1 auto; justify-content: center; text-align: center; }
+
+      main { padding: 14px 12px 64px; gap: 16px; }
+      section { padding: 14px; border-radius: 14px; }
+      .section-head { margin-bottom: 14px; }
+      .section-title { font-size: 0.98rem; }
+
+      .grid { grid-template-columns: 1fr !important; gap: 14px; }
+      .controls, .schedule-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      input[type="text"], input[type="datetime-local"], select, textarea, button {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+        min-height: 44px;
+      }
+      #uploadSelectedBtn { margin-left: 0 !important; }
+      .clip-player { max-height: 440px; }
+      .toast { left: 12px; right: 12px; bottom: 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">YT</div>
+      <div class="brand-text">
+        <h1>YT Auto-Clipper Studio</h1>
+        <span>IGC &amp; Gaming Shorts Automation</span>
+      </div>
+    </div>
+    <div class="auth-box">
+      <button class="secondary" onclick="openWatchlistModal()">Watchlist</button>
+      <button class="secondary" onclick="openSettingsModal()">Studio Settings</button>
+      <button class="secondary" onclick="openCookiesModal()">Download Cookies</button>
+      <span id="authStatusPill" class="pill">Checking YouTube login...</span>
+      <button id="loginBtn" onclick="loginYouTube()">Sign in with YouTube</button>
+      <button id="logoutBtn" class="secondary" style="display:none" onclick="logoutYouTube()">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Step 1: Fetch Trendy Videos -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-badge">01</span> Fetch Latest Trendy Videos</h2>
+        <span class="meta">GTA • BGMI • Free Fire • Custom Queries</span>
+      </div>
+      <div class="controls">
+        <input id="queriesInput" type="text" placeholder="Comma-separated search queries..." />
+        <select id="clipsPerVideoSelect" title="Clips per video">
+          <option value="1">1 clip / video</option>
+          <option value="2">2 clips / video</option>
+          <option value="3" selected>3 clips / video</option>
+          <option value="5">5 clips / video</option>
+          <option value="8">8 clips / video</option>
+        </select>
+        <select id="layoutModeSelect" title="9:16 Video Layout" onchange="toggleWebcamCorner()">
+          <option value="black_bar" selected>Layout: Clean Black Bars (Viral Style)</option>
+          <option value="blur_bg">Layout: Blur Background</option>
+          <option value="webcam_top">Layout: Webcam Top + Gameplay</option>
+          <option value="face_track">Layout: Auto Face-Track (9:16)</option>
+          <option value="center_crop">Layout: Center Crop</option>
+        </select>
+        <select id="webcamCornerSelect" title="Webcam Corner" style="display:none;" onchange="toggleWebcamCorner()">
+          <option value="top_left" selected>Cam: Top Left</option>
+          <option value="top_right">Cam: Top Right</option>
+          <option value="bottom_left">Cam: Bottom Left</option>
+          <option value="bottom_right">Cam: Bottom Right</option>
+          <option value="custom">Cam: Custom Position…</option>
+        </select>
+        <div id="customCamBar" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);">
+          <div style="position:relative;width:96px;height:54px;background:#111;border:1px solid var(--border);border-radius:4px;overflow:hidden;flex-shrink:0;" title="16:9 Webcam Preview">
+            <div id="customCamPreviewBox" style="position:absolute;border:2px solid #22c55e;background:rgba(34,197,94,0.25);left:0%;top:0%;width:26%;height:30%;"></div>
+          </div>
+          <label class="meta">X% <input id="camX" type="number" min="0" max="85" value="0" style="width:52px;" oninput="updateCamPreview()" /></label>
+          <label class="meta">Y% <input id="camY" type="number" min="0" max="85" value="0" style="width:52px;" oninput="updateCamPreview()" /></label>
+          <label class="meta">W% <input id="camW" type="number" min="10" max="80" value="26" style="width:52px;" oninput="updateCamPreview()" /></label>
+          <label class="meta">H% <input id="camH" type="number" min="10" max="80" value="30" style="width:52px;" oninput="updateCamPreview()" /></label>
+          <button class="secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="openCamPickerModal()">Drag on Video</button>
+        </div>
+        <select id="musicSelect" title="Copyright-Free Background Music">
+          <option value="auto" selected>Music: Auto (Low Vol)</option>
+          <option value="none">Music: None</option>
+        </select>
+        <label class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-size:0.85rem;font-weight:600;">
+          + Add Music
+          <input id="musicUploadInput" type="file" accept=".mp3,.wav,.m4a,.ogg,.aac" style="display:none;" onchange="uploadMusicTrack(event)" />
+        </label>
+        <button id="fetchBtn" onclick="fetchTrending()">Fetch Trendy Videos</button>
+      </div>
+      <div id="trendingGrid" class="grid"></div>
+    </section>
+
+    <!-- Step 2: Direct URL, Local PC & Downloads -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-badge">02</span> Clip from YouTube URL, Local PC, or Downloads</h2>
+        <span class="meta">Uses selected Clips / video count above</span>
+      </div>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="video-card" style="padding:16px;gap:10px;">
+          <div class="card-title">From YouTube URL</div>
+          <input id="directUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." style="min-width:0;" />
+          <input id="directCreatorInput" type="text" placeholder="Creator name (optional)" style="min-width:0;" />
+          <input id="directTimestampsInput" type="text" placeholder="Timestamps (optional, e.g. 3:11:58 or 12:30-13:10)" style="min-width:0;" />
+          <input id="directHookInput" type="text" placeholder="In-video title (optional, e.g. NSR vs Aurora 😂💀)" style="min-width:0;" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" style="flex:1;" onclick="openManualFromUrl()">Manual Clip</button>
+            <button id="previewUrlBtn" class="secondary" style="flex:1;" onclick="previewFromDirectUrl()">Preview AI</button>
+            <button id="directUrlBtn" style="flex:1;" onclick="generateFromDirectUrl()">Auto Generate</button>
+          </div>
+        </div>
+
+        <div class="video-card" style="padding:16px;gap:10px;">
+          <div class="card-title">From Local PC</div>
+          <input id="localFileInput" type="file" accept="video/*" />
+          <input id="localTitleInput" type="text" placeholder="Optional clip hook title..." style="min-width:0;" />
+          <input id="localCreatorInput" type="text" placeholder="Creator name (default: Local Creator)" style="min-width:0;" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" style="flex:1;" onclick="openManualFromLocal()">Manual Clip</button>
+            <button id="localGenBtn" style="flex:1;" onclick="generateFromLocalFile()">Upload &amp; Auto</button>
+          </div>
+        </div>
+
+        <div class="video-card" style="padding:16px;gap:10px;">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>From <code>downloads/</code> Folder</span>
+            <button class="secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="loadDownloads()">Refresh</button>
+          </div>
+          <select id="downloadsSelect"></select>
+          <input id="dlTitleInput" type="text" placeholder="Optional clip hook title..." style="min-width:0;" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" style="flex:1;" onclick="openManualFromDownload()">Manual Clip</button>
+            <button id="dlGenBtn" style="flex:1;" onclick="generateFromDownloads()">Auto Generate</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Generation Progress & Timer -->
+    <div id="jobBanner" class="schedule-bar" style="display:none;margin-bottom:0;border-color:rgba(255,46,76,0.4);">
+      <div style="display:flex;flex-direction:column;gap:2px;flex:1;">
+        <strong id="jobStageText" style="font-size:0.95rem;">Preparing...</strong>
+        <span id="jobTimerText" class="meta">Elapsed: 0.0s</span>
+      </div>
+      <button id="cancelJobBtn" class="danger-ghost" onclick="cancelActiveJob()">Cancel Generate</button>
+    </div>
+
+    <!-- Step 3: Generated Clips & Scheduled Upload -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-badge">03</span> Generated Shorts &amp; Scheduled Upload</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="secondary" onclick="clearDownloads()">Clear Source Downloads</button>
+          <button class="secondary" onclick="loadClips(true)">Refresh Analytics</button>
+          <button class="secondary" onclick="loadClips()">Refresh Clips</button>
+        </div>
+      </div>
+
+      <div class="schedule-bar">
+        <label>Default Schedule (optional):</label>
+        <input id="scheduleTime" type="datetime-local" />
+        <label>Privacy (if immediate):</label>
+        <select id="privacySelect">
+          <option value="public">Public</option>
+          <option value="unlisted">Unlisted</option>
+          <option value="private">Private</option>
+        </select>
+        <button class="secondary" onclick="autoSlotPeakTimes()" title="Schedule selected clips at 1 PM, 6 PM, 9 PM">Auto-Slot Peak Times</button>
+        <button class="green" id="uploadSelectedBtn" style="margin-left:auto;" onclick="uploadSelected()">Upload / Schedule Selected</button>
+      </div>
+
+      <div id="clipsGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <div id="camPickerModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:1.08rem;">Drag &amp; Drop Webcam Position</h2>
+        <button class="secondary" style="padding:4px 10px;" onclick="closeCamPickerModal()">Done</button>
+      </div>
+      <p class="meta" style="margin:0;">Drag inside the green box to move it, or click &amp; drag anywhere on the video frame to draw the webcam area.</p>
+      <div id="camPickerStage" style="aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden;position:relative;user-select:none;touch-action:none;">
+        <img id="camPickerImg" style="width:100%;height:100%;object-fit:contain;display:none;pointer-events:none;" alt="" />
+        <video id="camPickerVideo" style="width:100%;height:100%;object-fit:contain;display:none;pointer-events:none;" muted></video>
+        <div id="camPickerOverlay" style="position:absolute;inset:0;cursor:crosshair;">
+          <div id="camPickerBox" style="position:absolute;border:2px solid #22c55e;background:rgba(34,197,94,0.28);cursor:move;box-sizing:border-box;">
+            <span style="position:absolute;top:2px;left:4px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;">WEBCAM</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="camPickerCoords" class="meta">X: 0% • Y: 0% • W: 26% • H: 30%</span>
+        <button class="green" onclick="closeCamPickerModal()">Use This Position</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="manualClipModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:780px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 id="manualModalTitle" style="margin:0;font-size:1.08rem;">Manual Clip Studio</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="manualCamToggleBtn" class="secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="toggleManualCamOverlay()">Drag Cam Box</button>
+          <button class="secondary" style="padding:4px 10px;" onclick="closeManualModal()">Close</button>
+        </div>
+      </div>
+      <div style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;position:relative;">
+        <video id="manualLocalPlayer" controls style="width:100%;height:100%;display:none;"></video>
+        <div id="manualYtHost" style="width:100%;height:100%;display:none;"></div>
+        <div id="manualCamOverlay" style="display:none;position:absolute;inset:0;z-index:5;cursor:crosshair;background:rgba(0,0,0,0.22);user-select:none;touch-action:none;">
+          <div id="manualCamBox" style="position:absolute;border:2px solid #22c55e;background:rgba(34,197,94,0.28);cursor:move;box-sizing:border-box;">
+            <span style="position:absolute;top:2px;left:4px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;">WEBCAM</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="secondary" style="padding:7px 10px;white-space:nowrap;" onclick="markManualTime('start')">Mark Start</button>
+          <input id="manualStartInput" type="text" placeholder="0:00" value="0:00" style="width:100%;" />
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="secondary" style="padding:7px 10px;white-space:nowrap;" onclick="markManualTime('end')">Mark End</button>
+          <input id="manualEndInput" type="text" placeholder="0:42" value="0:42" style="width:100%;" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="manualHookInput" type="text" placeholder="Optional title for this clip (leave blank for AI caption summary)" style="flex:1;min-width:200px;" />
+        <button class="secondary" onclick="addPartToCurrentClip()">+ Add Part to Clip</button>
+        <button onclick="addManualClipToList()">+ Save Clip to List</button>
+      </div>
+      <div id="manualPartsBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid var(--border);"></div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div class="meta" style="margin-bottom:6px;font-weight:600;">Saved Clips Queue (<span id="manualQueueCount">0</span>)</div>
+        <div id="manualQueueList" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="secondary" onclick="closeManualModal()">Cancel</button>
+        <button class="green" id="renderManualBtn" onclick="renderManualQueue()">Render All Clips (0)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="watchlistModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:1.08rem;">Creator Watchlist</h2>
+        <button class="secondary" style="padding:4px 10px;" onclick="closeWatchlistModal()">Close</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="wlName" type="text" placeholder="Creator Name (e.g. Snax)" style="flex:1;" />
+        <input id="wlUrl" type="text" placeholder="https://www.youtube.com/@handle/videos" style="flex:2;" />
+        <button onclick="addWatchlistCreator()">Add</button>
+      </div>
+      <div id="watchlistItems" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="green" id="scanWatchlistBtn" onclick="scanWatchlist()">Scan Latest Videos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:720px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="previewModalTitle" style="margin:0;font-size:1.05rem;">Preview Moments</h2>
+        <button class="secondary" style="padding:4px 10px;" onclick="closePreviewModal()">Close</button>
+      </div>
+      <div id="previewPlayerWrap" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;"></div>
+      <div id="previewSegmentsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="secondary" onclick="closePreviewModal()">Cancel</button>
+        <button class="green" id="renderPreviewBtn" onclick="renderPreviewedSegments()">Render Selected Clips</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:1.08rem;">Studio Settings</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="meta">Min Clip Secs</label>
+          <input id="setMinSecs" type="number" min="10" max="58" value="35" style="width:100%;" />
+        </div>
+        <div>
+          <label class="meta">Max Clip Secs</label>
+          <input id="setMaxSecs" type="number" min="12" max="60" value="50" style="width:100%;" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="meta">Channel Watermark</label>
+          <input id="setWatermark" type="text" placeholder="@jango_playz" style="width:100%;" />
+        </div>
+        <div>
+          <label class="meta">Music Volume (0.01 - 1.0)</label>
+          <input id="setMusicVol" type="number" step="0.02" min="0.01" max="1.0" value="0.12" style="width:100%;" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="meta">Local Ollama Model (optional, $0 AI)</label>
+          <input id="setOllamaModel" type="text" placeholder="e.g. llama3.2 or qwen2.5:7b" style="width:100%;" />
+        </div>
+        <div>
+          <label class="meta">Ollama URL</label>
+          <input id="setOllamaUrl" type="text" value="http://127.0.0.1:11434" style="width:100%;" />
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+        <label class="meta" style="display:flex;gap:6px;align-items:center;"><input id="setBurnTitle" type="checkbox" checked /> Top Hook Title</label>
+        <label class="meta" style="display:flex;gap:6px;align-items:center;"><input id="setBurnSubs" type="checkbox" checked /> Burn Captions</label>
+        <label class="meta" style="display:flex;gap:6px;align-items:center;"><input id="setWhisper" type="checkbox" checked /> Whisper AI Captions</label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="secondary" onclick="closeSettingsModal()">Cancel</button>
+        <button class="green" onclick="saveStudioSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cookiesModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:1.08rem;">YouTube Download Cookies (for yt-dlp)</h2>
+      <p class="meta" style="margin:0;">Export your <code>youtube.com</code> cookies using a Netscape <code>cookies.txt</code> extension and upload or paste them below, or pick a fallback browser.</p>
+      <input type="file" id="cookiesFileInput" accept=".txt" onchange="loadCookiesFile(event)" />
+      <textarea id="cookiesTxtInput" rows="7" placeholder="# Netscape HTTP Cookie File..."></textarea>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label class="meta">Fallback browser:</label>
+        <select id="browserCookieSelect">
+          <option value="">None (use cookies.txt)</option>
+          <option value="firefox">Firefox</option>
+          <option value="edge">Edge</option>
+          <option value="chrome">Chrome (must be closed)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="secondary" onclick="closeCookiesModal()">Cancel</button>
+        <button class="green" onclick="saveCookies()">Save Cookies</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 5000);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      return data;
+    }
+
+    async function refreshAuth() {
+      try {
+        const status = await api("/api/auth/status");
+        const pill = document.getElementById("authStatusPill");
+        const loginBtn = document.getElementById("loginBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        if (status.authenticated) {
+          pill.textContent = `Connected: ${status.channel_title || "YouTube"}`;
+          pill.classList.add("ok");
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "inline-block";
+        } else {
+          pill.textContent = status.has_client_secrets ? "Not signed in" : "Missing config/client_secrets.json";
+          pill.classList.remove("ok");
+          loginBtn.style.display = "inline-block";
+          logoutBtn.style.display = "none";
+        }
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function loginYouTube() {
+      showToast("Opening Google sign-in in your browser...");
+      try {
+        await api("/api/auth/login", { method: "POST" });
+        await refreshAuth();
+        showToast("Signed in to YouTube!");
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function logoutYouTube() {
+      await api("/api/auth/logout", { method: "POST" });
+      await refreshAuth();
+      showToast("Signed out.");
+    }
+
+    async function loadDefaults() {
+      const data = await api("/api/settings/defaults");
+      document.getElementById("queriesInput").value = (data.queries || []).join(", ");
+      document.getElementById("browserCookieSelect").value = data.cookies_from_browser || "";
+    }
+
+    let _manualState = null; // { mode: 'url'|'local'|'download', url?, videoId?, file?, relPath?, creator, title, queue: [], objectUrl?, ytPlayer? }
+
+    function parseTimeStr(raw) {
+      const parts = String(raw || "").trim().split(":").map(Number);
+      if (parts.some(isNaN) || parts.length < 1 || parts.length > 3) return null;
+      if (parts.length === 1) return Math.max(0, parts[0]);
+      if (parts.length === 2) return Math.max(0, parts[0] * 60 + parts[1]);
+      return Math.max(0, parts[0] * 3600 + parts[1] * 60 + parts[2]);
+    }
+
+    function extractYoutubeId(url) {
+      const m = String(url || "").match(/(?:v=|\/live\/|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function ensureYtApiReady(cb) {
+      if (window.YT && window.YT.Player) return cb();
+      window._ytApiCallbacks = window._ytApiCallbacks || [];
+      window._ytApiCallbacks.push(cb);
+      if (!document.getElementById("ytIframeApiScript")) {
+        const tag = document.createElement("script");
+        tag.id = "ytIframeApiScript";
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+        window.onYouTubeIframeAPIReady = () => {
+          (window._ytApiCallbacks || []).forEach(fn => fn());
+          window._ytApiCallbacks = [];
+        };
+      }
+    }
+
+    function closeManualModal() {
+      document.getElementById("manualClipModal").style.display = "none";
+      const lp = document.getElementById("manualLocalPlayer");
+      lp.pause();
+      lp.removeAttribute("src");
+      if (_manualState && _manualState.objectUrl) URL.revokeObjectURL(_manualState.objectUrl);
+      if (_manualState && _manualState.ytPlayer && _manualState.ytPlayer.destroy) {
+        try { _manualState.ytPlayer.destroy(); } catch (_) {}
+      }
+      document.getElementById("manualYtHost").innerHTML = "";
+    }
+
+    function openManualFromUrl() {
+      const url = document.getElementById("directUrlInput").value.trim();
+      const vid = extractYoutubeId(url);
+      if (!url || !vid) return showToast("Paste a valid YouTube video URL first.");
+      const creator = document.getElementById("directCreatorInput").value.trim() || "YouTube Creator";
+      _manualState = { mode: "url", url, videoId: vid, creator, currentParts: [], queue: [] };
+      document.getElementById("manualModalTitle").textContent = "Manual Clip Studio (YouTube URL)";
+      document.getElementById("manualLocalPlayer").style.display = "none";
+      const ytHost = document.getElementById("manualYtHost");
+      ytHost.style.display = "block";
+      ytHost.innerHTML = `<div id="manualYtPlayerDiv" style="width:100%;height:100%;"></div>`;
+      document.getElementById("manualClipModal").style.display = "flex";
+      renderManualQueueList();
+      ensureYtApiReady(() => {
+        _manualState.ytPlayer = new YT.Player("manualYtPlayerDiv", {
+          videoId: vid,
+          playerVars: { playsinline: 1, rel: 0 },
+        });
+      });
+    }
+
+    function openManualFromLocal() {
+      const fileInput = document.getElementById("localFileInput");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return showToast("Choose a video file from your PC first.");
+      const creator = document.getElementById("localCreatorInput").value.trim() || "Local Creator";
+      const title = document.getElementById("localTitleInput").value.trim();
+      const objectUrl = URL.createObjectURL(file);
+      _manualState = { mode: "local", file, objectUrl, creator, title, currentParts: [], queue: [] };
+      document.getElementById("manualModalTitle").textContent = `Manual Clip Studio: ${file.name}`;
+      document.getElementById("manualYtHost").style.display = "none";
+      const lp = document.getElementById("manualLocalPlayer");
+      lp.style.display = "block";
+      lp.src = objectUrl;
+      document.getElementById("manualClipModal").style.display = "flex";
+      renderManualQueueList();
+    }
+
+    function openManualFromDownload() {
+      const relPath = document.getElementById("downloadsSelect").value;
+      if (!relPath) return showToast("Select a downloaded video first.");
+      const title = document.getElementById("dlTitleInput").value.trim();
+      _manualState = { mode: "download", relPath, title, creator: "Creator", currentParts: [], queue: [] };
+      document.getElementById("manualModalTitle").textContent = `Manual Clip Studio: ${relPath}`;
+      document.getElementById("manualYtHost").style.display = "none";
+      const lp = document.getElementById("manualLocalPlayer");
+      lp.style.display = "block";
+      lp.src = `/downloads-media/${relPath.split("/").map(encodeURIComponent).join("/")}`;
+      document.getElementById("manualClipModal").style.display = "flex";
+      renderManualQueueList();
+    }
+
+    function getManualPlayerTime() {
+      if (!_manualState) return 0;
+      if (_manualState.mode === "url" && _manualState.ytPlayer && _manualState.ytPlayer.getCurrentTime) {
+        return Number(_manualState.ytPlayer.getCurrentTime() || 0);
+      }
+      return Number(document.getElementById("manualLocalPlayer").currentTime || 0);
+    }
+
+    function seekManualPlayer(sec) {
+      if (!_manualState) return;
+      if (_manualState.mode === "url" && _manualState.ytPlayer && _manualState.ytPlayer.seekTo) {
+        _manualState.ytPlayer.seekTo(sec, true);
+      } else {
+        const lp = document.getElementById("manualLocalPlayer");
+        lp.currentTime = sec;
+        lp.play().catch(() => {});
+      }
+    }
+
+    function markManualTime(which) {
+      const t = getManualPlayerTime();
+      document.getElementById(which === "start" ? "manualStartInput" : "manualEndInput").value = fmtTime(t);
+      if (which === "start") {
+        const curEnd = parseTimeStr(document.getElementById("manualEndInput").value);
+        if (curEnd === null || curEnd <= t + 3) {
+          document.getElementById("manualEndInput").value = fmtTime(t + 40);
+        }
+      }
+    }
+
+    function renderManualPartsBar() {
+      const bar = document.getElementById("manualPartsBar");
+      const parts = (_manualState && _manualState.currentParts) || [];
+      if (!parts.length) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      const total = Math.round(parts.reduce((acc, p) => acc + (p.end - p.start), 0));
+      bar.style.display = "flex";
+      bar.innerHTML = `<span class="meta" style="font-weight:600;">Parts in this clip (${total}s):</span>` + parts.map((p, i) => `
+        <span class="pill" style="display:inline-flex;align-items:center;gap:6px;">
+          ${fmtTime(p.start)}→${fmtTime(p.end)}
+          <a href="#" style="color:#fca5a5;text-decoration:none;font-weight:700;" onclick="event.preventDefault();_manualState.currentParts.splice(${i},1);renderManualPartsBar();">×</a>
+        </span>
+      `).join("");
+    }
+
+    function addPartToCurrentClip() {
+      if (!_manualState) return;
+      const start = parseTimeStr(document.getElementById("manualStartInput").value);
+      const end = parseTimeStr(document.getElementById("manualEndInput").value);
+      if (start === null || end === null || end - start < 1.5) {
+        return showToast("End time must be at least 2 seconds after Start time.");
+      }
+      _manualState.currentParts.push({ start, end });
+      renderManualPartsBar();
+      showToast(`Added part (${fmtTime(start)} → ${fmtTime(end)}) to current clip!`);
+    }
+
+    function addManualClipToList() {
+      if (!_manualState) return;
+      const hook = document.getElementById("manualHookInput").value.trim();
+      const parts = _manualState.currentParts || [];
+      if (parts.length >= 1) {
+        const total = parts.reduce((acc, p) => acc + (p.end - p.start), 0);
+        if (total < 3) return showToast("Total clip duration must be at least 3 seconds.");
+        _manualState.queue.push({
+          start: parts[0].start,
+          end: parts[0].start + total,
+          parts: parts.slice(),
+          hook,
+          reason: parts.length > 1 ? `manual_${parts.length}_parts` : "manual",
+        });
+        _manualState.currentParts = [];
+        renderManualPartsBar();
+      } else {
+        const start = parseTimeStr(document.getElementById("manualStartInput").value);
+        const end = parseTimeStr(document.getElementById("manualEndInput").value);
+        if (start === null || end === null || end - start < 3) {
+          return showToast("End time must be at least 3 seconds after Start time.");
+        }
+        _manualState.queue.push({ start, end, hook, reason: "manual" });
+      }
+      document.getElementById("manualHookInput").value = "";
+      renderManualQueueList();
+      showToast(`Saved Clip #${_manualState.queue.length} to queue!`);
+    }
+
+    function removeManualClip(idx) {
+      if (!_manualState) return;
+      _manualState.queue.splice(idx, 1);
+      renderManualQueueList();
+    }
+
+    function renderManualQueueList() {
+      const q = (_manualState && _manualState.queue) || [];
+      document.getElementById("manualQueueCount").textContent = q.length;
+      document.getElementById("renderManualBtn").textContent = `Render All Clips (${q.length})`;
+      const list = document.getElementById("manualQueueList");
+      list.innerHTML = q.map((seg, i) => {
+        const label = seg.parts && seg.parts.length > 1
+          ? `${seg.parts.map(p => `${fmtTime(p.start)}→${fmtTime(p.end)}`).join(" + ")} (${Math.round(seg.end - seg.start)}s)`
+          : `${fmtTime(seg.start)} → ${fmtTime(seg.end)} (${Math.round(seg.end - seg.start)}s)`;
+        return `
+        <div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:rgba(255,255,255,0.03);">
+          <span style="font-weight:600;">#${i + 1}</span>
+          <span>${label}</span>
+          <span class="meta" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(seg.hook || "AI caption title")}</span>
+          <button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="seekManualPlayer(${seg.start})">Play</button>
+          <button class="danger-ghost" style="padding:3px 8px;font-size:0.75rem;" onclick="removeManualClip(${i})">×</button>
+        </div>
+      `;
+      }).join("") || "<p class='meta' style='margin:0;'>Play the video above, click Mark Start &amp; Mark End, then + Save Clip to List (or + Add Part to Clip for multi-cut clips).</p>";
+    }
+
+    async function renderManualQueue() {
+      if (!_manualState || !_manualState.queue.length) {
+        return showToast("Add at least one clip to the list first.");
+      }
+      const st = _manualState;
+      const queue = st.queue.slice();
+      closeManualModal();
+      const layout = getLayoutOpts();
+      try {
+        if (st.mode === "url") {
+          const btn = document.getElementById("directUrlBtn");
+          btn.disabled = true;
+          const job = await api("/api/clips/generate", {
+            method: "POST",
+            body: JSON.stringify({ video_url: st.url, channel_name: st.creator, max_clips: queue.length, custom_segments: queue, ...layout }),
+          });
+          await trackGenerationJob(job.job_id, btn, "Auto Generate");
+        } else if (st.mode === "download") {
+          const btn = document.getElementById("dlGenBtn");
+          btn.disabled = true;
+          const job = await api("/api/clips/generate-from-downloads", {
+            method: "POST",
+            body: JSON.stringify({ rel_path: st.relPath, title: st.title, creator_name: st.creator, max_clips: queue.length, custom_segments: queue, ...layout }),
+          });
+          await trackGenerationJob(job.job_id, btn, "Auto Generate");
+        } else if (st.mode === "local") {
+          const btn = document.getElementById("localGenBtn");
+          btn.disabled = true;
+          btn.textContent = "Uploading & Rendering...";
+          const form = new FormData();
+          form.append("file", st.file);
+          form.append("title", st.title || "");
+          form.append("creator_name", st.creator || "Local Creator");
+          form.append("max_clips", String(queue.length));
+          form.append("layout_mode", layout.layout_mode);
+          form.append("webcam_corner", layout.webcam_corner);
+          form.append("music_track", layout.music_track);
+          form.append("custom_segments_json", JSON.stringify(queue));
+          const res = await fetch("/api/clips/generate-from-upload", { method: "POST", body: form });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Upload failed");
+          await trackGenerationJob(data.job_id, btn, "Upload & Auto");
+        }
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function autoSlotPeakTimes() {
+      const hours = [13, 18, 21]; // 1 PM, 6 PM, 9 PM local time
+      const cards = Array.from(document.querySelectorAll(".clip-card"));
+      const now = new Date();
+      let slotIdx = 0;
+      let dayOffset = 0;
+      cards.forEach(card => {
+        const chk = card.querySelector(".clip-select");
+        if (!chk || !chk.checked) return;
+        let target;
+        while (true) {
+          const h = hours[slotIdx % hours.length];
+          target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, h, 0, 0);
+          slotIdx++;
+          if (slotIdx % hours.length === 0) dayOffset++;
+          if (target.getTime() > now.getTime() + 10 * 60 * 1000) break;
+        }
+        const pad = n => String(n).padStart(2, "0");
+        const val = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:00`;
+        card.querySelector(".clip-schedule").value = val;
+      });
+      showToast("Filled peak IST slots (1 PM, 6 PM, 9 PM) for selected clips!");
+    }
+
+    async function openWatchlistModal() {
+      document.getElementById("watchlistModal").style.display = "flex";
+      await refreshWatchlist();
+    }
+
+    function closeWatchlistModal() {
+      document.getElementById("watchlistModal").style.display = "none";
+    }
+
+    async function refreshWatchlist() {
+      const data = await api("/api/watchlist");
+      const wrap = document.getElementById("watchlistItems");
+      const items = data.creators || [];
+      wrap.innerHTML = items.map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:8px;border-radius:8px;">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(c.name)}</div>
+            <div class="meta">${escapeHtml(c.channel_url)}</div>
+          </div>
+          <label class="meta"><input type="checkbox" ${c.enabled ? "checked" : ""} onchange='toggleWatchlist(${JSON.stringify(c)}, this.checked)' /> Active</label>
+        </div>
+      `).join("") || "<p class='meta'>No creators in watchlist yet.</p>";
+    }
+
+    async function addWatchlistCreator() {
+      const name = document.getElementById("wlName").value.trim();
+      const channel_url = document.getElementById("wlUrl").value.trim();
+      if (!name || !channel_url) return showToast("Enter creator name and channel /videos URL.");
+      await api("/api/watchlist", { method: "POST", body: JSON.stringify({ name, channel_url, enabled: true }) });
+      document.getElementById("wlName").value = "";
+      document.getElementById("wlUrl").value = "";
+      await refreshWatchlist();
+      showToast(`Added ${name} to watchlist!`);
+    }
+
+    async function toggleWatchlist(c, enabled) {
+      await api("/api/watchlist", { method: "POST", body: JSON.stringify({ name: c.name, channel_url: c.channel_url, enabled }) });
+    }
+
+    async function scanWatchlist() {
+      const btn = document.getElementById("scanWatchlistBtn");
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      try {
+        const data = await api("/api/watchlist/scan", { method: "POST" });
+        const videos = data.videos || [];
+        closeWatchlistModal();
+        if (!videos.length) return showToast("No enabled creators or no recent videos found.");
+        renderTrending(videos);
+        showToast(`Loaded ${videos.length} latest video(s) from your watchlist!`);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan Latest Videos";
+      }
+    }
+
+    let _previewState = null;
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = n => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").style.display = "none";
+      document.getElementById("previewPlayerWrap").innerHTML = "";
+    }
+
+    function playPreviewAt(sec) {
+      if (!_previewState) return;
+      document.getElementById("previewPlayerWrap").innerHTML =
+        `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${encodeURIComponent(_previewState.video_id)}?start=${Math.max(0, Math.floor(sec))}&autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    }
+
+    function nudgeSegment(idx, field, delta) {
+      if (!_previewState) return;
+      const seg = _previewState.segments[idx];
+      seg[field] = Math.max(0, Math.min(_previewState.duration || 99999, Math.round((seg[field] + delta) * 10) / 10));
+      if (seg.end <= seg.start + 5) seg.end = seg.start + 10;
+      renderPreviewList();
+    }
+
+    function renderPreviewList() {
+      const list = document.getElementById("previewSegmentsList");
+      list.innerHTML = _previewState.segments.map((seg, idx) => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.03);">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="checkbox" id="prevUse_${idx}" ${seg.selected !== false ? "checked" : ""} onchange="_previewState.segments[${idx}].selected = this.checked" />
+            <span class="pill" style="font-size:0.75rem;">${escapeHtml(seg.reason)}</span>
+            <span style="font-weight:600;">${fmtTime(seg.start)} → ${fmtTime(seg.end)} (${Math.round(seg.end - seg.start)}s)</span>
+            <button class="secondary" style="padding:4px 8px;font-size:0.75rem;margin-left:auto;" onclick="playPreviewAt(${seg.start})">Play</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="meta">Start:</span>
+            <button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="nudgeSegment(${idx}, 'start', -5)">-5s</button>
+            <button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="nudgeSegment(${idx}, 'start', 5)">+5s</button>
+            <span class="meta" style="margin-left:8px;">End:</span>
+            <button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="nudgeSegment(${idx}, 'end', -5)">-5s</button>
+            <button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="nudgeSegment(${idx}, 'end', 5)">+5s</button>
+          </div>
+          <input type="text" value="${escapeHtml(seg.hook || "")}" placeholder="In-video hook title..." oninput="_previewState.segments[${idx}].hook = this.value" />
+        </div>
+      `).join("");
+    }
+
+    async function previewFromDirectUrl() {
+      const url = document.getElementById("directUrlInput").value.trim();
+      if (!url) {
+        showToast("Paste a YouTube video URL first.");
+        return;
+      }
+      const btn = document.getElementById("previewUrlBtn");
+      const creator = document.getElementById("directCreatorInput").value.trim() || "YouTube Creator";
+      const timestamps = document.getElementById("directTimestampsInput").value.trim();
+      const customHook = document.getElementById("directHookInput").value.trim();
+      const maxClips = Number(document.getElementById("clipsPerVideoSelect").value || 3);
+      btn.disabled = true;
+      btn.textContent = "Probing...";
+      try {
+        const data = await api("/api/clips/preview", {
+          method: "POST",
+          body: JSON.stringify({ video_url: url, channel_name: creator, max_clips: maxClips, timestamps, custom_hook: customHook }),
+        });
+        _previewState = { ...data, url, creator, segments: (data.segments || []).map(s => ({ ...s, selected: true })) };
+        document.getElementById("previewModalTitle").textContent = `Preview: ${data.title}`;
+        document.getElementById("previewModal").style.display = "flex";
+        renderPreviewList();
+        if (_previewState.segments.length) playPreviewAt(_previewState.segments[0].start);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Preview Moments";
+      }
+    }
+
+    async function renderPreviewedSegments() {
+      if (!_previewState) return;
+      const chosen = _previewState.segments.filter(s => s.selected !== false);
+      if (!chosen.length) {
+        showToast("Select at least one segment.");
+        return;
+      }
+      const { url, creator } = _previewState;
+      closePreviewModal();
+      const btn = document.getElementById("directUrlBtn");
+      btn.disabled = true;
+      btn.textContent = `Rendering ${chosen.length} clip(s)...`;
+      try {
+        const job = await api("/api/clips/generate", {
+          method: "POST",
+          body: JSON.stringify({
+            video_url: url,
+            channel_name: creator,
+            max_clips: chosen.length,
+            custom_segments: chosen,
+            ...getLayoutOpts(),
+          }),
+        });
+        await trackGenerationJob(job.job_id, btn, "Generate Clips");
+      } catch (e) {
+        showToast(e.message);
+        btn.disabled = false;
+        btn.textContent = "Generate Clips";
+      }
+    }
+
+    async function openSettingsModal() {
+      try {
+        const s = await api("/api/settings/defaults");
+        document.getElementById("setMinSecs").value = s.clip_min_seconds ?? 35;
+        document.getElementById("setMaxSecs").value = s.clip_max_seconds ?? 50;
+        document.getElementById("setWatermark").value = s.channel_watermark ?? "@jango_playz";
+        document.getElementById("setMusicVol").value = s.music_volume ?? 0.12;
+        document.getElementById("setBurnTitle").checked = s.burn_title_caption !== false;
+        document.getElementById("setBurnSubs").checked = s.burn_subtitles !== false;
+        document.getElementById("setWhisper").checked = s.use_whisper_captions !== false;
+        document.getElementById("setOllamaModel").value = s.ollama_model ?? "";
+        document.getElementById("setOllamaUrl").value = s.ollama_url ?? "http://127.0.0.1:11434";
+      } catch (_) {}
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").style.display = "none";
+    }
+
+    async function saveStudioSettings() {
+      try {
+        await api("/api/settings", {
+          method: "POST",
+          body: JSON.stringify({
+            clip_min_seconds: Number(document.getElementById("setMinSecs").value || 35),
+            clip_max_seconds: Number(document.getElementById("setMaxSecs").value || 50),
+            channel_watermark: document.getElementById("setWatermark").value.trim(),
+            music_volume: Number(document.getElementById("setMusicVol").value || 0.12),
+            burn_title_caption: document.getElementById("setBurnTitle").checked,
+            burn_subtitles: document.getElementById("setBurnSubs").checked,
+            use_whisper_captions: document.getElementById("setWhisper").checked,
+            ollama_model: document.getElementById("setOllamaModel").value.trim(),
+            ollama_url: document.getElementById("setOllamaUrl").value.trim() || "http://127.0.0.1:11434",
+          }),
+        });
+        closeSettingsModal();
+        showToast("Studio settings saved!");
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function openCookiesModal() {
+      document.getElementById("cookiesModal").style.display = "flex";
+    }
+
+    function closeCookiesModal() {
+      document.getElementById("cookiesModal").style.display = "none";
+    }
+
+    function loadCookiesFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("cookiesTxtInput").value = reader.result || ""; };
+      reader.readAsText(file);
+    }
+
+    async function saveCookies() {
+      const cookies_txt = document.getElementById("cookiesTxtInput").value;
+      const cookies_from_browser = document.getElementById("browserCookieSelect").value;
+      try {
+        await api("/api/settings/cookies", {
+          method: "POST",
+          body: JSON.stringify({
+            cookies_txt: cookies_txt.trim() ? cookies_txt : null,
+            cookies_from_browser,
+          }),
+        });
+        closeCookiesModal();
+        showToast("Download cookies saved!");
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function fetchTrending() {
+      const btn = document.getElementById("fetchBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      try {
+        const raw = document.getElementById("queriesInput").value;
+        const queries = raw.split(",").map(s => s.trim()).filter(Boolean);
+        const data = await api("/api/trending/fetch", {
+          method: "POST",
+          body: JSON.stringify({ queries, max_videos: 9, sort_by_date: true }),
+        });
+        renderTrending(data.videos || []);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Fetch Trendy Videos";
+      }
+    }
+
+    function renderTrending(videos) {
+      const grid = document.getElementById("trendingGrid");
+      if (!videos.length) {
+        grid.innerHTML = "<p class='meta'>No videos found.</p>";
+        return;
+      }
+      grid.innerHTML = videos.map((v, idx) => `
+        <div class="video-card">
+          <div class="thumb-wrap">
+            <img class="thumb" src="${v.thumbnail_url}" alt="" />
+            <span class="views-badge">${Number(v.view_count || 0).toLocaleString()} views</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(v.title)}</div>
+            <div class="meta">${escapeHtml(v.channel)}</div>
+            <button id="gen-${idx}" style="margin-top:auto;" onclick='generateClip(${JSON.stringify(v.url)}, ${JSON.stringify(v.channel)}, "gen-${idx}")'>
+              Generate Clip
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function generateFromDirectUrl() {
+      const url = document.getElementById("directUrlInput").value.trim();
+      if (!url) {
+        showToast("Paste a YouTube video URL first.");
+        return;
+      }
+      const creator = document.getElementById("directCreatorInput").value.trim() || "YouTube Creator";
+      const timestamps = document.getElementById("directTimestampsInput").value.trim();
+      const customHook = document.getElementById("directHookInput").value.trim();
+      await generateClip(url, creator, "directUrlBtn", "Generate Clips from URL", timestamps, customHook);
+    }
+
+    function toggleWebcamCorner() {
+      const mode = document.getElementById("layoutModeSelect").value;
+      const cornerSel = document.getElementById("webcamCornerSelect");
+      cornerSel.style.display = mode === "webcam_top" ? "inline-block" : "none";
+      document.getElementById("customCamBar").style.display =
+        mode === "webcam_top" && cornerSel.value === "custom" ? "flex" : "none";
+    }
+
+    function syncCamBoxElement(boxEl) {
+      if (!boxEl) return;
+      const x = Math.max(0, Math.min(85, Number(document.getElementById("camX").value || 0)));
+      const y = Math.max(0, Math.min(85, Number(document.getElementById("camY").value || 0)));
+      const w = Math.max(10, Math.min(80, Number(document.getElementById("camW").value || 26)));
+      const h = Math.max(10, Math.min(80, Number(document.getElementById("camH").value || 30)));
+      const cx = Math.min(x, 100 - w);
+      const cy = Math.min(y, 100 - h);
+      boxEl.style.left = `${cx}%`;
+      boxEl.style.top = `${cy}%`;
+      boxEl.style.width = `${w}%`;
+      boxEl.style.height = `${h}%`;
+      const coords = document.getElementById("camPickerCoords");
+      if (coords) coords.textContent = `X: ${Math.round(cx)}% • Y: ${Math.round(cy)}% • W: ${Math.round(w)}% • H: ${Math.round(h)}%`;
+    }
+
+    function updateCamPreview() {
+      syncCamBoxElement(document.getElementById("customCamPreviewBox"));
+      syncCamBoxElement(document.getElementById("manualCamBox"));
+      syncCamBoxElement(document.getElementById("camPickerBox"));
+    }
+
+    function applyCamRect(x, y, w, h) {
+      w = Math.max(10, Math.min(80, Math.round(w)));
+      h = Math.max(10, Math.min(80, Math.round(h)));
+      x = Math.max(0, Math.min(100 - w, Math.round(x)));
+      y = Math.max(0, Math.min(100 - h, Math.round(y)));
+      document.getElementById("camX").value = x;
+      document.getElementById("camY").value = y;
+      document.getElementById("camW").value = w;
+      document.getElementById("camH").value = h;
+      document.getElementById("webcamCornerSelect").value = "custom";
+      toggleWebcamCorner();
+      updateCamPreview();
+    }
+
+    function attachDragCamBehavior(overlayEl, boxEl) {
+      if (!overlayEl || !boxEl || overlayEl.dataset.bound) return;
+      overlayEl.dataset.bound = "1";
+      let mode = null; // 'move' | 'draw'
+      let startX = 0, startY = 0, origX = 0, origY = 0, origW = 26, origH = 30;
+
+      overlayEl.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        overlayEl.setPointerCapture(e.pointerId);
+        const rect = overlayEl.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        origX = Number(document.getElementById("camX").value || 0);
+        origY = Number(document.getElementById("camY").value || 0);
+        origW = Number(document.getElementById("camW").value || 26);
+        origH = Number(document.getElementById("camH").value || 30);
+        startX = px;
+        startY = py;
+        mode = (e.target === boxEl || boxEl.contains(e.target)) ? "move" : "draw";
+      });
+
+      overlayEl.addEventListener("pointermove", e => {
+        if (!mode) return;
+        const rect = overlayEl.getBoundingClientRect();
+        const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        if (mode === "move") {
+          applyCamRect(origX + (px - startX), origY + (py - startY), origW, origH);
+        } else {
+          const rx = Math.min(startX, px);
+          const ry = Math.min(startY, py);
+          const rw = Math.max(10, Math.abs(px - startX));
+          const rh = Math.max(10, Math.abs(py - startY));
+          applyCamRect(rx, ry, rw, rh);
+        }
+      });
+
+      const stop = () => { mode = null; };
+      overlayEl.addEventListener("pointerup", stop);
+      overlayEl.addEventListener("pointercancel", stop);
+    }
+
+    function toggleManualCamOverlay() {
+      const ov = document.getElementById("manualCamOverlay");
+      const btn = document.getElementById("manualCamToggleBtn");
+      const show = ov.style.display === "none";
+      ov.style.display = show ? "block" : "none";
+      btn.textContent = show ? "Done Cam Box" : "Drag Cam Box";
+      if (show) {
+        document.getElementById("layoutModeSelect").value = "webcam_top";
+        document.getElementById("webcamCornerSelect").value = "custom";
+        toggleWebcamCorner();
+        updateCamPreview();
+        attachDragCamBehavior(ov, document.getElementById("manualCamBox"));
+      }
+    }
+
+    function openCamPickerModal() {
+      const img = document.getElementById("camPickerImg");
+      const vid = document.getElementById("camPickerVideo");
+      img.style.display = "none";
+      vid.style.display = "none";
+      const urlVal = document.getElementById("directUrlInput").value.trim();
+      const ytId = extractYoutubeId(urlVal);
+      const localFile = document.getElementById("localFileInput").files && document.getElementById("localFileInput").files[0];
+      const dlRel = document.getElementById("downloadsSelect").value;
+      if (ytId) {
+        img.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+        img.style.display = "block";
+      } else if (localFile) {
+        if (window._camPickerObjUrl) URL.revokeObjectURL(window._camPickerObjUrl);
+        window._camPickerObjUrl = URL.createObjectURL(localFile);
+        vid.src = window._camPickerObjUrl;
+        vid.currentTime = 2;
+        vid.style.display = "block";
+      } else if (dlRel) {
+        vid.src = `/downloads-media/${dlRel.split("/").map(encodeURIComponent).join("/")}`;
+        vid.currentTime = 2;
+        vid.style.display = "block";
+      }
+      document.getElementById("camPickerModal").style.display = "flex";
+      updateCamPreview();
+      attachDragCamBehavior(document.getElementById("camPickerOverlay"), document.getElementById("camPickerBox"));
+    }
+
+    function closeCamPickerModal() {
+      document.getElementById("camPickerModal").style.display = "none";
+      document.getElementById("camPickerVideo").removeAttribute("src");
+    }
+
+    function getLayoutOpts() {
+      const rawCorner = document.getElementById("webcamCornerSelect").value;
+      const webcam_corner = rawCorner === "custom"
+        ? `custom:${document.getElementById("camX").value || 0},${document.getElementById("camY").value || 0},${document.getElementById("camW").value || 26},${document.getElementById("camH").value || 30}`
+        : rawCorner;
+      return {
+        layout_mode: document.getElementById("layoutModeSelect").value,
+        webcam_corner,
+        music_track: document.getElementById("musicSelect").value,
+      };
+    }
+
+    async function loadMusicTracks() {
+      const data = await api("/api/music");
+      const sel = document.getElementById("musicSelect");
+      const tracks = data.tracks || [];
+      sel.innerHTML =
+        `<option value="auto">Music: Auto (${tracks.length} track${tracks.length === 1 ? "" : "s"}, Low Vol)</option>` +
+        `<option value="none">Music: None</option>` +
+        tracks.map(t => `<option value="${escapeHtml(t)}">🎵 ${escapeHtml(t)}</option>`).join("");
+    }
+
+    async function uploadMusicTrack(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const res = await fetch("/api/music/upload", { method: "POST", body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Music upload failed");
+        showToast(`Added royalty-free track: ${data.uploaded}`);
+        await loadMusicTracks();
+        document.getElementById("musicSelect").value = data.uploaded;
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    let _activeJobId = null;
+    let _jobTickTimer = null;
+
+    function formatElapsed(sec) {
+      const s = Number(sec || 0);
+      if (s < 60) return `${s.toFixed(1)}s`;
+      const mins = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(0).padStart(2, "0");
+      return `${mins}m ${rem}s`;
+    }
+
+    async function trackGenerationJob(jobId, btn, defaultLabel) {
+      _activeJobId = jobId;
+      const banner = document.getElementById("jobBanner");
+      const stageEl = document.getElementById("jobStageText");
+      const timerEl = document.getElementById("jobTimerText");
+      const cancelBtn = document.getElementById("cancelJobBtn");
+      banner.style.display = "flex";
+      cancelBtn.style.display = "inline-block";
+      cancelBtn.disabled = false;
+
+      const startMs = performance.now();
+      clearInterval(_jobTickTimer);
+      _jobTickTimer = setInterval(() => {
+        const liveSec = (performance.now() - startMs) / 1000;
+        timerEl.textContent = `Elapsed: ${formatElapsed(liveSec)}`;
+      }, 250);
+
+      try {
+        while (true) {
+          const job = await api(`/api/jobs/${jobId}`);
+          stageEl.textContent = job.stage || job.status;
+          if (job.status !== "running") {
+            clearInterval(_jobTickTimer);
+            timerEl.textContent = `Process time: ${formatElapsed(job.elapsed_seconds)}`;
+            cancelBtn.style.display = "none";
+            if (job.status === "done") {
+              showToast(`Generated ${(job.generated || []).length} clip(s) in ${formatElapsed(job.elapsed_seconds)}!`);
+              await loadClips();
+            } else if (job.status === "cancelled") {
+              showToast(`Generation cancelled after ${formatElapsed(job.elapsed_seconds)}.`);
+            } else {
+              showToast(job.error || "Generation failed.");
+            }
+            break;
+          }
+          await new Promise(r => setTimeout(r, 800));
+        }
+      } finally {
+        clearInterval(_jobTickTimer);
+        _activeJobId = null;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = defaultLabel;
+        }
+      }
+    }
+
+    async function cancelActiveJob() {
+      if (!_activeJobId) return;
+      const cancelBtn = document.getElementById("cancelJobBtn");
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = "Cancelling...";
+      try {
+        await api(`/api/jobs/${_activeJobId}/cancel`, { method: "POST" });
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        cancelBtn.textContent = "Cancel Generate";
+      }
+    }
+
+    async function generateClip(url, channel, btnId, defaultLabel = "Generate Clip", timestamps = "", customHook = "") {
+      const btn = document.getElementById(btnId);
+      const maxClips = Number(document.getElementById("clipsPerVideoSelect").value || 3);
+      btn.disabled = true;
+      btn.textContent = timestamps ? "Generating custom clip(s)..." : `Generating ${maxClips} clip(s)...`;
+      try {
+        const job = await api("/api/clips/generate", {
+          method: "POST",
+          body: JSON.stringify({ video_url: url, channel_name: channel, max_clips: maxClips, timestamps, custom_hook: customHook, ...getLayoutOpts() }),
+        });
+        await trackGenerationJob(job.job_id, btn, defaultLabel);
+      } catch (e) {
+        showToast(e.message);
+        btn.disabled = false;
+        btn.textContent = defaultLabel;
+      }
+    }
+
+    async function loadDownloads() {
+      const data = await api("/api/downloads");
+      const sel = document.getElementById("downloadsSelect");
+      const files = data.files || [];
+      if (!files.length) {
+        sel.innerHTML = "<option value=''>No videos in downloads/ yet</option>";
+        return;
+      }
+      sel.innerHTML = files.map(f =>
+        `<option value="${escapeHtml(f.rel_path)}">${escapeHtml(f.rel_path)} (${f.size_mb} MB)</option>`
+      ).join("");
+    }
+
+    async function generateFromDownloads() {
+      const rel_path = document.getElementById("downloadsSelect").value;
+      if (!rel_path) {
+        showToast("No downloaded video selected.");
+        return;
+      }
+      const btn = document.getElementById("dlGenBtn");
+      const maxClips = Number(document.getElementById("clipsPerVideoSelect").value || 3);
+      btn.disabled = true;
+      btn.textContent = `Generating ${maxClips} clip(s)...`;
+      try {
+        const job = await api("/api/clips/generate-from-downloads", {
+          method: "POST",
+          body: JSON.stringify({
+            rel_path,
+            title: document.getElementById("dlTitleInput").value,
+            max_clips: maxClips,
+            ...getLayoutOpts(),
+          }),
+        });
+        await trackGenerationJob(job.job_id, btn, "Generate Clips from Download");
+      } catch (e) {
+        showToast(e.message);
+        btn.disabled = false;
+        btn.textContent = "Generate Clips from Download";
+      }
+    }
+
+    async function generateFromLocalFile() {
+      const fileInput = document.getElementById("localFileInput");
+      if (!fileInput.files.length) {
+        showToast("Choose a video file from your PC first.");
+        return;
+      }
+      const btn = document.getElementById("localGenBtn");
+      const maxClips = Number(document.getElementById("clipsPerVideoSelect").value || 3);
+      btn.disabled = true;
+      btn.textContent = `Uploading & Generating ${maxClips} clip(s)...`;
+      try {
+        const form = new FormData();
+        form.append("file", fileInput.files[0]);
+        form.append("title", document.getElementById("localTitleInput").value);
+        form.append("creator_name", document.getElementById("localCreatorInput").value || "Local Creator");
+        form.append("max_clips", String(maxClips));
+        form.append("layout_mode", getLayoutOpts().layout_mode);
+        form.append("webcam_corner", getLayoutOpts().webcam_corner);
+
+        const res = await fetch("/api/clips/generate-from-upload", { method: "POST", body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        await Promise.all([trackGenerationJob(data.job_id, btn, "Upload & Generate Clips"), loadDownloads()]);
+      } catch (e) {
+        showToast(e.message);
+        btn.disabled = false;
+        btn.textContent = "Upload & Generate Clips";
+      }
+    }
+
+    async function loadClips(withAnalytics = false) {
+      const data = await api("/api/clips");
+      const grid = document.getElementById("clipsGrid");
+      const clips = data.clips || [];
+      let statsMap = {};
+      if (withAnalytics && clips.some(c => c.uploaded_id)) {
+        try {
+          const a = await api("/api/clips/analytics");
+          statsMap = a.stats || {};
+        } catch (_) {}
+      }
+      if (!clips.length) {
+        grid.innerHTML = "<p class='meta'>No generated clips yet. Generate one from a trending video, URL, local file, or download above.</p>";
+        return;
+      }
+      grid.innerHTML = clips.map((c, idx) => {
+        const st = c.uploaded_id ? statsMap[c.uploaded_id] : null;
+        const statsBadge = st ? ` • 👁 ${st.views.toLocaleString()} • 👍 ${st.likes.toLocaleString()}` : "";
+        return `
+        <div class="clip-card" data-path="${escapeHtml(c.clip_rel_path)}">
+          <video class="clip-player" controls src="${c.media_url}"></video>
+          <div class="card-body">
+            <label class="check">
+              <input type="checkbox" class="clip-select" value="${idx}" ${c.uploaded_id ? "" : "checked"} />
+              <span>Select for Upload ${c.uploaded_id ? `(Uploaded: ${c.uploaded_id}${statsBadge})` : ""}</span>
+            </label>
+            <input type="text" class="clip-title" value="${escapeHtml(c.title)}" />
+            <input type="text" class="clip-tags" value="${escapeHtml((c.tags || []).join(', '))}" placeholder="Tags (comma-separated)..." />
+            <textarea class="clip-desc" rows="3">${escapeHtml(c.description)}</textarea>
+            <label class="meta" style="display:flex;flex-direction:column;gap:4px;">
+              <span>Schedule this clip (optional):</span>
+              <input type="datetime-local" class="clip-schedule" value="${c.publish_at ? toLocalDatetimeInput(c.publish_at) : ""}" />
+            </label>
+            ${c.publish_at ? `<div class="meta">Scheduled UTC: ${c.publish_at}</div>` : ""}
+            <button class="danger-ghost" style="margin-top:4px;" onclick='deleteClip(${JSON.stringify(c.clip_rel_path)})'>Delete from Disk</button>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    async function deleteClip(clipRelPath) {
+      if (!confirm("Delete this clip and its downloaded source video from your disk?")) return;
+      try {
+        await api("/api/clips/delete", {
+          method: "POST",
+          body: JSON.stringify({ clip_rel_path: clipRelPath, delete_source: true }),
+        });
+        showToast("Deleted clip from disk.");
+        await loadClips();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function clearDownloads() {
+      if (!confirm("Delete all downloaded source videos in downloads/ to free disk space? (Generated Shorts in output/ are kept.)")) return;
+      try {
+        const res = await api("/api/downloads/clear", { method: "POST" });
+        showToast(`Cleared ${res.deleted_folders} item(s), freed ${res.freed_mb} MB.`);
+        await loadDownloads();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function uploadSelected() {
+      const cards = [...document.querySelectorAll(".clip-card")];
+      const defaultSchedule = document.getElementById("scheduleTime").value;
+      const privacy = document.getElementById("privacySelect").value;
+      const items = [];
+
+      for (const card of cards) {
+        const checked = card.querySelector(".clip-select").checked;
+        if (!checked) continue;
+        const perClipSchedule = card.querySelector(".clip-schedule").value;
+        items.push({
+          clip_rel_path: card.dataset.path,
+          title: card.querySelector(".clip-title").value,
+          description: card.querySelector(".clip-desc").value,
+          tags: card.querySelector(".clip-tags").value.split(",").map(s => s.trim()).filter(Boolean),
+          privacy_status: privacy,
+          publish_at: perClipSchedule || defaultSchedule || null,
+        });
+      }
+
+      if (!items.length) {
+        showToast("Select at least one clip.");
+        return;
+      }
+
+      const btn = document.getElementById("uploadSelectedBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      try {
+        const res = await api("/api/clips/upload", {
+          method: "POST",
+          body: JSON.stringify({ items }),
+        });
+        const okCount = (res.results || []).filter(r => r.status !== "error").length;
+        showToast(`Processed ${okCount}/${items.length} clip(s)!`);
+        await loadClips();
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload / Schedule Selected";
+      }
+    }
+
+    function toLocalDatetimeInput(utcIso) {
+      const d = new Date(utcIso);
+      if (Number.isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    (async function init() {
+      await Promise.all([refreshAuth(), loadDefaults(), loadDownloads(), loadMusicTracks(), loadClips()]);
+    })();
+  </script>
+</body>
+</html>

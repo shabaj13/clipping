@@ -1,0 +1,114 @@
+{
+  "creators": [
+    {
+      "name": "Example Creator (Disabled)",
+      "channel_url": "https://www.youtube.com/@ChannelHandle/videos",
+      "enabled": false,
+      "permission_type": "explicit_permission",
+      "require_creative_commons": false,
+      "permission_notes": "Creator allows clipping in their bio/Discord/clipping program.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "Snax",
+      "channel_url": "https://www.youtube.com/@SnaxGaming/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "MrBeast(Hindi)",
+      "channel_url": "https://www.youtube.com/@MrBeast/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "Sid",
+      "channel_url": "https://www.youtube.com/@S8ULSID/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "Sid Reacts",
+      "channel_url": "https://www.youtube.com/@SIDREACTS2/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "JokerKiHaveli",
+      "channel_url": "https://www.youtube.com/@Jokerkihavelii/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "JokerKiHaveliLive",
+      "channel_url": "https://www.youtube.com/@Jokerkihavelii/streams",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "SnaxLive",
+      "channel_url": "https://www.youtube.com/@SnaxGaming/streams",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "JONATHAN GAMING LIVE",
+      "channel_url": "https://www.youtube.com/@JONATHANGAMINGYT/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "ishowSpeed",
+      "channel_url": "https://www.youtube.com/@IShowSpeed/videos",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    },
+    {
+      "name": "SpeedLive",
+      "channel_url": "https://www.youtube.com/@IShowSpeed/streams",
+      "enabled": true,
+      "permission_type": "studio_watchlist",
+      "require_creative_commons": false,
+      "permission_notes": "Added via Studio UI watchlist.",
+      "attribution_template": "Original creator: {creator} | Full video: {url}",
+      "max_clips_per_video": 2
+    }
+  ]
+}

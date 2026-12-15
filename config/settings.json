@@ -1,0 +1,44 @@
+{
+  "poll_interval_minutes": 60,
+  "lookback_videos": 3,
+  "min_source_duration_seconds": 120,
+  "max_source_duration_seconds": 43200,
+  "clip_min_seconds": 35,
+  "clip_max_seconds": 50,
+  "layout_mode": "black_bar",
+  "webcam_corner": "top_left",
+  "burn_subtitles": true,
+  "use_whisper_captions": true,
+  "whisper_model": "tiny",
+  "burn_title_caption": false,
+  "channel_watermark": "@jango_playz",
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "",
+  "stream_only_clipping": false,
+  "music_enabled": true,
+  "music_volume": 0.12,
+  "upload_mode": "local_only",
+  "youtube_privacy_status": "private",
+  "trending_search": {
+    "queries": [
+      "gta 5 india funny moments",
+      "bgmi clutch highlights",
+      "free fire trending highlights",
+      "gta 5 roleplay india highlights"
+    ],
+    "results_per_query": 10,
+    "max_videos_per_run": 3,
+    "max_video_age_days": 14,
+    "sort_by_date": true,
+    "require_creative_commons": false
+  },
+  "paths": {
+    "downloads": "downloads",
+    "output": "output",
+    "state_file": "state/processed.json",
+    "token_file": "config/youtube_token.json",
+    "cookies_file": "config/youtube_cookies.txt",
+    "music_dir": "music"
+  },
+  "yt_dlp_cookies_from_browser": "chrome"
+}
